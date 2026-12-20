@@ -2,7 +2,7 @@
 
 ## Markdown
 
-Markdown and Mermaid can appear in flashcards. Multi-line field values are supported and extend until the next field prefix or `---` separator.
+Markdown and Mermaid can appear in flashcards. Multi-line field values are supported and extend until the next field prefix or `---` separator (with a blank line before and after it).
 
 LaTeX expressions are delimited by `\(` ... `\)` (inline) and `\[` ... `\]` (block) but not by `$` and `$$`.
 
@@ -14,7 +14,7 @@ When using an AI assistant (especially web-based ones) to generate flashcards, i
 
 Example of flashcard with Markdown features:
 
-````ankiops
+````markdown
 Q: What Markdown features are supported?
 A: AnkiOps supports the following formatting features:
 
@@ -70,7 +70,9 @@ A: AnkiOps supports the following formatting features:
 
 ## Image
 
-![images](media/image.png)
+Width may be specified.
+
+![images](media/image.png){width=500}
 
 ## Mermaid
 
@@ -84,11 +86,11 @@ flowchart LR
 
 ## Multiple Flashcards
 
-Flashcards are separated by `---`.
+Flashcards are separated by a blank line, `---`, and another blank line.
 
 Example of multiple flashcards, the former automatically identified as `AnkiOpsQA` and the latter identified as `AnkiOpsChoice`:
 
-````ankiops
+````markdown
 Q: What is the capital of France?
 A: Paris
 
@@ -138,7 +140,7 @@ Tags can be added as HTML comments. Tags are separated by spaces.
 
 Example of flashcard with tags:
 
-```ankiops
+```markdown
 <!-- tags: french geography -->
 Q: What is the capital of France?
 A: Paris
@@ -150,7 +152,7 @@ Flashcards are managed by AnkiOps. Existing flashcards have the `<!-- note_key: 
 
 Example of existing flashcard:
 
-```ankiops
+```markdown
 <!-- note_key: 2fd62bcaa861 -->
 <!-- note_type: AnkiOpsQA -->
 <!-- tags: french geography -->
@@ -166,7 +168,7 @@ New flashcards should not have the `<!-- note_key: ... -->` and the `<!-- note_t
 
 Example of new flashcard:
 
-```ankiops
+```markdown
 Q: What is the capital of France?
 A: Paris
 E: Located on the River Seine.
@@ -189,7 +191,7 @@ Optional fields:
 
 Example:
 
-````ankiops
+````markdown
 Q: How do you search a Binary Search Tree (BST) in Python?
 A: Recursively check the root key against the target key:
 
@@ -220,7 +222,7 @@ Optional fields:
 
 Example:
 
-```ankiops
+```markdown
 F: Paris
 D: Give capital or country name.
 B: France
@@ -247,7 +249,7 @@ Optional fields:
 
 Example:
 
-```ankiops
+```markdown
 Q: Which of the following are **terrestrial** (rocky) planets in our solar system?
 C1: Mercury
 C2: Jupiter
@@ -272,14 +274,14 @@ Optional fields:
 
 Example:
 
-```ankiops
+```markdown
 T: During photosynthesis, plants absorb {{c1::carbon dioxide::gas}} and {{c1::water::liquid}} to produce {{c2::glucose}}.
 E: Both inputs share c1 so Anki tests them together on Card 1, while c2 tests the output separately on Card 2. On Card 1, c2 remains visible as plain text. And on Card 2, c1 remains visible as plain text.
 ```
 
-### AnkiOpsHideAll
+### AnkiOpsClozeHideAll
 
-Unlike standard Cloze deletion, `AnkiOpsHideAll` hides **all other cloze deletions** on the front of the card when testing a specific index. Sibling clozes (e.g. `c2`) will appear as a solid rectangle so they do not give away context clues for the active cloze (e.g. `c1`). If multiple clozes share the same index (e.g. two `c1` deletions), both will be hidden and tested simultaneously while `c2` stays masked as well.
+Unlike standard Cloze deletion, `AnkiOpsClozeHideAll` hides **all other cloze deletions** on the front of the card when testing a specific index. Sibling clozes (e.g. `c2`) will appear as a solid rectangle so they do not give away context clues for the active cloze (e.g. `c1`). If multiple clozes share the same index (e.g. two `c1` deletions), both will be hidden and tested simultaneously while `c2` stays masked as well.
 
 Identifying fields:
 
@@ -292,7 +294,7 @@ Optional fields:
 
 Example:
 
-```ankiops
+```markdown
 THA: During photosynthesis, plants absorb {{c1::carbon dioxide::gas}} and {{c1::water::liquid}} to produce {{c2::glucose}}.
 E: On Card 1, c1 hides both inputs as active blanks while masking glucose (c2) behind a solid rectangle so it cannot spoil the answer.
 ```
@@ -311,8 +313,12 @@ Optional fields:
 
 Example:
 
-```ankiops
+```markdown
 Q: What Git command is used to stage all modified files in the current directory?
 I: git add .
 E: Alternatively, `git add -A` stages across the whole repo.
 ```
+
+### AnkiOpsImageOcclusion
+
+I'm not really sure how this is used.
