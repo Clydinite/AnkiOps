@@ -2,11 +2,13 @@
 
 ## Markdown
 
-Markdown can appear in flashcards. Multi-line field values are supported and extend until the next field prefix or `---` separator.
+Markdown and Mermaid can appear in flashcards. Multi-line field values are supported and extend until the next field prefix or `---` separator.
 
 LaTeX expressions are delimited by `\(` ... `\)` (inline) and `\[` ... `\]` (block) but not by `$` and `$$`.
 
-Markdown fields can contain any valid Markdown syntax aside from the separator `---`.
+Fields can contain any valid Markdown syntax aside from the separator `---`.
+
+When using an AI assistant (especially web-based ones) to generate flashcards, it is recommended to ask the AI to enclose the flashcard content in 4 backticks to avoid nested code block breaking the Markdown formatting, or having the UI render the markdown as real HTML instead of raw text.
 
 Example of flashcard with Markdown features:
 
@@ -18,7 +20,13 @@ A: AnkiOps supports the following formatting features:
 
 ## Subheadings
 
-All headings from h1 to h6 are supported.
+### Subsubheadings
+
+#### Subsubsubheadings
+
+##### Subsubsubsubheadings
+
+###### Subsubsubsubsubheadings
 
 ## Basic markup
 
@@ -30,7 +38,7 @@ All headings from h1 to h6 are supported.
 
 ## Blockquote
 
-> Blockquotes are supported.
+> Everything renders beautifully on desktop and mobile.
 
 ## List
 
@@ -43,6 +51,7 @@ All headings from h1 to h6 are supported.
 | --- | --- |
 | Tables | Yes |
 | Math | Yes |
+| Mermaid | Yes |
 
 ## Math
 
@@ -61,8 +70,28 @@ All headings from h1 to h6 are supported.
 
 ![images](media/image.png)
 
-E: *Everything renders beautifully on desktop and mobile.*
+## Mermaid
+
+```mermaid
+flowchart LR
+  files[Files] -->|ankiops fa| anki[Anki]
+  anki -->|ankiops af| files
+```
+
 ````
+
+## Mermaid
+
+Currently, cloze can be used in Mermaid diagrams, but not math expressions.
+
+```mermaid
+flowchart LR
+    A["Coplanar lines L₁, L₂"] --> B{"Do they intersect?"}
+    B -->|No| C["{{c1::Parallel (L₁ ∥ L₂)}}"]
+    B -->|Yes| D{"Angle θ = 90°?"}
+    D -->|Yes| E["{{c2::Perpendicular (L₁ ⊥ L₂)}}"]
+    D -->|No| F["{{c3::Oblique intersecting}}"]
+```
 
 ## Multiple Flashcards
 
@@ -70,7 +99,7 @@ Flashcards are separated by `---`.
 
 Example of multiple flashcards, the former automatically identified as `AnkiOpsQA` and the latter identified as `AnkiOpsChoice`:
 
-```ankiops
+````ankiops
 Q: What is the capital of France?
 A: Paris
 
@@ -82,7 +111,22 @@ C2: 4
 C3: 5
 C4: 9
 A: 1,3
-```
+
+---
+
+Q: Using the atomic weights below, calculate the molar mass of glucose (\(\text{C}_6\text{H}_{12}\text{O}_6\)):
+
+| Element | Symbol | Atomic Weight (\(\text{g/mol}\)) |
+| :--- | :---: | :---: |
+| Carbon | \(\text{C}\) | \(12.01\) |
+| Hydrogen | \(\text{H}\) | \(1.008\) |
+| Oxygen | \(\text{O}\) | \(16.00\) |
+
+A: \(180.16\ \text{g/mol}\)
+E:
+\[
+(6 \times 12.01) + (12 \times 1.008) + (6 \times 16.00) = 72.06 + 12.096 + 96.00 = 180.156\ \text{g/mol}
+\]
 
 ## Tags
 
@@ -114,7 +158,7 @@ M: Paris has an estimated population of over 2 million within city limits.
 
 ## New Flashcards
 
-New flashcards should not have the `<!-- note_key: ... -->` and the `<!-- note_type: ... -->` comments. AnkiOps will generate them automatically upon synchronization.
+New flashcards should not have the `<!-- note_key: ... -->` and the `<!-- note_type: ... -->` comments. AnkiOps will generate them automatically when `ankiops fa` is run.
 
 Example of new flashcard:
 
@@ -154,6 +198,7 @@ def search(root, key):
     return search(root.left, key)
 ```
 E: Average time complexity is \(O(\log n)\).
+M: Here, the notation is called "Big O" notation, which describes the upper bound of the time complexity.
 ````
 
 ### AnkiOpsReversed
@@ -173,14 +218,14 @@ Example:
 
 ```ankiops
 F: Paris
-D: is the capital of
+D: Give capital or country name.
 B: France
 E: Largest city in France.
 ```
 
 ### AnkiOpsChoice
 
-Options are **automatically shuffled** during reviews. Because options appear in a random order each time, choices like *"all of the above"* should be avoided.
+Options are **automatically shuffled** during reviews. Because options appear in a random order each time, choices like *"all of the above"* should be avoided. Choices with multiple correct answers should not have any option that is a superset of the correct answers (e.g., if the correct answers are `C1` and `C2`, then `C4` should not be *"C1 and C3"*).
 
 Mandatory fields:
 
@@ -199,7 +244,7 @@ Optional fields:
 Example:
 
 ```ankiops
-Q: Which of the following are terrestrial (rocky) planets in our solar system?
+Q: Which of the following are **terrestrial** (rocky) planets in our solar system?
 C1: Mercury
 C2: Jupiter
 C3: Mars
@@ -214,7 +259,7 @@ In standard Cloze deletion, when testing a specific cloze index (e.g., `c1`), al
 
 Mandatory fields:
 
-* `T:` Text: With Anki cloze syntax (i.e. `{{c1::Answer::Hint}}`)
+* `T:` Text: With Anki cloze syntax (i.e. `{{c1::Answer::Hint}}`, or `{{c1::Answer}}` if no hint is needed)
 
 Optional fields:
 
@@ -224,8 +269,8 @@ Optional fields:
 Example:
 
 ```ankiops
-T: {{c1::Oxygen::Element 1}} and {{c1::hydrogen::Element 2}} combine to form water, whereas {{c2::carbon dioxide}} is produced during respiration.
-E: Both oxygen and hydrogen share index c1, so Anki hides both blanks at the same time on Card 1.
+T: During photosynthesis, plants absorb {{c1::carbon dioxide::gas}} and {{c1::water::liquid}} to produce {{c2::glucose}}.
+E: Both inputs share c1 so Anki tests them together on Card 1, while c2 tests the output separately on Card 2.
 ```
 
 ### AnkiOpsHideAll
@@ -234,7 +279,7 @@ Unlike standard Cloze deletion, `AnkiOpsHideAll` hides **all other cloze deletio
 
 Mandatory fields:
 
-* `THA:` Text: With Anki cloze syntax (i.e. `{{c1::Answer::Hint}}`)
+* `THA:` Text: With Anki cloze syntax (i.e. `{{c1::Answer::Hint}}`, or `{{c1::Answer}}` if no hint is needed)
 
 Optional fields:
 
@@ -244,8 +289,8 @@ Optional fields:
 Example:
 
 ```ankiops
-T: {{c1::Oxygen::Element 1}} and {{c1::hydrogen::Element 2}} combine to form water, whereas {{c2::carbon dioxide}} is produced during respiration.
-E: Testing c1 hides both oxygen and hydrogen, while keeping carbon dioxide (c2) hidden behind a solid rectangle.
+THA: During photosynthesis, plants absorb {{c1::carbon dioxide::gas}} and {{c1::water::liquid}} to produce {{c2::glucose}}.
+E: On Card 1, c1 hides both inputs as active blanks while masking glucose (c2) behind a solid rectangle so it cannot spoil the answer.
 ```
 
 ### AnkiOpsInput
