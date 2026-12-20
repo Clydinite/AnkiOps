@@ -6,6 +6,8 @@ Markdown and Mermaid can appear in flashcards. Multi-line field values are suppo
 
 LaTeX expressions are delimited by `\(` ... `\)` (inline) and `\[` ... `\]` (block) but not by `$` and `$$`.
 
+Currently, cloze deletions can be used in Mermaid diagrams. But nesting math expressions inside Mermaid diagrams is not supported.
+
 Fields can contain any valid Markdown syntax aside from the separator `---`.
 
 When using an AI assistant (especially web-based ones) to generate flashcards, it is recommended to ask the AI to enclose the flashcard content in 4 backticks to avoid nested code block breaking the Markdown formatting, or having the UI render the markdown as real HTML instead of raw text.
@@ -80,19 +82,6 @@ flowchart LR
 
 ````
 
-## Mermaid
-
-Currently, cloze can be used in Mermaid diagrams, but not math expressions.
-
-```mermaid
-flowchart LR
-    A["Coplanar lines L₁, L₂"] --> B{"Do they intersect?"}
-    B -->|No| C["{{c1::Parallel (L₁ ∥ L₂)}}"]
-    B -->|Yes| D{"Angle θ = 90°?"}
-    D -->|Yes| E["{{c2::Perpendicular (L₁ ⊥ L₂)}}"]
-    D -->|No| F["{{c3::Oblique intersecting}}"]
-```
-
 ## Multiple Flashcards
 
 Flashcards are separated by `---`.
@@ -127,6 +116,21 @@ E:
 \[
 (6 \times 12.01) + (12 \times 1.008) + (6 \times 16.00) = 72.06 + 12.096 + 96.00 = 180.156\ \text{g/mol}
 \]
+
+---
+
+T: Classify the relationship between two coplanar lines \(L_1\) and \(L_2\):
+```mermaid
+flowchart LR
+    A["Coplanar lines L₁, L₂"] --> B{"Do they intersect?"}
+    B -->|No| C["{{c1::Parallel (L₁ ∥ L₂)}}"]
+    B -->|Yes| D{"Angle θ = 90°?"}
+    D -->|Yes| E["{{c2::Perpendicular (L₁ ⊥ L₂)}}"]
+    D -->|No| F["{{c3::Oblique intersecting}}"]
+```
+E: Coplanar lines either never meet (parallel) or intersect at either \(90^\circ\) (perpendicular) or another angle (oblique).
+
+````
 
 ## Tags
 
@@ -173,7 +177,7 @@ M: Paris has an estimated population of over 2 million within city limits.
 
 ### AnkiOpsQA
 
-Mandatory fields:
+Identifying fields:
 
 * `Q:` Question
 * `A:` Answer
@@ -203,7 +207,7 @@ M: Here, the notation is called "Big O" notation, which describes the upper boun
 
 ### AnkiOpsReversed
 
-Mandatory fields:
+Identifying fields:
 
 * `F:` Front
 * `B:` Back
@@ -220,14 +224,14 @@ Example:
 F: Paris
 D: Give capital or country name.
 B: France
-E: Largest city in France.
+E: Paris is the capital city of France, located on the River Seine.
 ```
 
 ### AnkiOpsChoice
 
-Options are **automatically shuffled** during reviews. Because options appear in a random order each time, choices like *"all of the above"* should be avoided. Choices with multiple correct answers should not have any option that is a superset of the correct answers (e.g., if the correct answers are `C1` and `C2`, then `C4` should not be *"C1 and C3"*).
+Options are **automatically shuffled** during reviews. Because options appear in a random order each time, choices like *"all of the above"* should be avoided. Choices with multiple correct answers should not have any option that is a superset of the correct answers (e.g., if the correct answers are `C1` and `C2`, then `C4` should not be *"C1 and C3"*), simply use commas to separate the correct options.
 
-Mandatory fields:
+Identifying fields:
 
 * `Q:` Question
 * `C1:` Option 1
@@ -257,7 +261,7 @@ E: Jupiter and Neptune are gas/ice giants.
 
 In standard Cloze deletion, when testing a specific cloze index (e.g., `c1`), all deletions with that same index (e.g., multiple `{{c1::...}}` deletions) are hidden simultaneously and tested together on a single card. Other cloze indices (e.g., `{{c2::...}}`) remain visible as plain text on the front of the card.
 
-Mandatory fields:
+Identifying fields:
 
 * `T:` Text: With Anki cloze syntax (i.e. `{{c1::Answer::Hint}}`, or `{{c1::Answer}}` if no hint is needed)
 
@@ -270,14 +274,14 @@ Example:
 
 ```ankiops
 T: During photosynthesis, plants absorb {{c1::carbon dioxide::gas}} and {{c1::water::liquid}} to produce {{c2::glucose}}.
-E: Both inputs share c1 so Anki tests them together on Card 1, while c2 tests the output separately on Card 2.
+E: Both inputs share c1 so Anki tests them together on Card 1, while c2 tests the output separately on Card 2. On Card 1, c2 remains visible as plain text. And on Card 2, c1 remains visible as plain text.
 ```
 
 ### AnkiOpsHideAll
 
 Unlike standard Cloze deletion, `AnkiOpsHideAll` hides **all other cloze deletions** on the front of the card when testing a specific index. Sibling clozes (e.g. `c2`) will appear as a solid rectangle so they do not give away context clues for the active cloze (e.g. `c1`). If multiple clozes share the same index (e.g. two `c1` deletions), both will be hidden and tested simultaneously while `c2` stays masked as well.
 
-Mandatory fields:
+Identifying fields:
 
 * `THA:` Text: With Anki cloze syntax (i.e. `{{c1::Answer::Hint}}`, or `{{c1::Answer}}` if no hint is needed)
 
@@ -295,7 +299,7 @@ E: On Card 1, c1 hides both inputs as active blanks while masking glucose (c2) b
 
 ### AnkiOpsInput
 
-Mandatory fields:
+Identifying fields:
 
 * `Q:` Question
 * `I:` Input: Answer for the question (requires typing out the exact answer string)
